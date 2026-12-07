@@ -224,6 +224,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+          
       - name: Embutir servidor proprio
         shell: bash
         env:
