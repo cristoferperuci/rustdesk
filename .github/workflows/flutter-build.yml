@@ -229,9 +229,10 @@ jobs:
         env:
           MY_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
           MY_KEY: ${{ secrets.RS_PUB_KEY }}
+          QUICK_SUPPORT: ${{ vars.QUICK_SUPPORT }}
         run: |
           python3 - <<'EOF'
-          import os
+          import os, re
           p = 'libs/hbb_common/src/config.rs'
           s = open(p, encoding='utf-8').read()
           a = '&["rs-ny.rustdesk.com"]'
@@ -240,6 +241,10 @@ jobs:
           assert a in s and b in s, 'texto original nao encontrado'
           s = s.replace(a, '&["%s"]' % os.environ['MY_SERVER'].strip(), 1)
           s = s.replace(b, '"%s"' % os.environ['MY_KEY'].strip(), 1)
+          if os.environ.get('QUICK_SUPPORT', '').strip().upper() == 'Y':
+              s, n = re.subn(r'(pub fn is_incoming_only\(\) -> bool \{\s*)HARD_SETTINGS', r'\1true || HARD_SETTINGS', s, count=1)
+              assert n == 1, 'funcao is_incoming_only nao encontrada'
+              print('Modo Quick Support ativado (somente receber conexoes)')
           open(p, 'w', encoding='utf-8').write(s)
           print('Servidor e chave embutidos com sucesso')
           EOF
